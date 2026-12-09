@@ -104,9 +104,9 @@ Because Thermal Desorption Spectroscopy (TDS) was unavailable for direct bulk hy
 
 ## Authors & Acknowledgments
 
-* **Riya Joglekar** — Department of Metallurgical Engineering and Materials Science, IIT Bombay
-* **Mihir Gune** — Department of Metallurgical Engineering and Materials Science, IIT Bombay
-* **Advisor:** Prof. Nagamani Jaya Balila (Micro-Mechanics of Materials Lab, IIT Bombay)
+* **Riya Joglekar** - Department of Metallurgical Engineering and Materials Science, IIT Bombay
+* **Mihir Gune** - Department of Metallurgical Engineering and Materials Science, IIT Bombay
+* **Advisor** - Prof. Nagamani Jaya Balila, Micro-Mechanics of Materials Lab, Department of Metallurgical Engineering and Materials Science, IIT Bombay
 
 ---
 
