@@ -1,0 +1,11 @@
+streamlit>=1.37
+numpy
+scipy
+pandas
+altair>=5
+# TEM precipitate analysis (slp/auto_scale)
+scikit-image
+opencv-python-headless
+matplotlib
+pillow
+pytesseract   # also needs the Tesseract program on PATH; without it, type the pixel size or scale-bar label in the app

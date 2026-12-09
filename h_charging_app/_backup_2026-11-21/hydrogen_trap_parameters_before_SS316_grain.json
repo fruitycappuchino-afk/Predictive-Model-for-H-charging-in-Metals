@@ -1,0 +1,1047 @@
+{
+  "_meta": {
+    "title": "Hydrogen trap parameters for diffusion/trapping model: IN718, SS316, linepipe steel",
+    "created": "2026-10-31",
+    "origin": "Values transcribed from the user's slides and tables; slide values not altered. Caveats under 'flags'.",
+    "status_legend": {
+      "verified": "Number found in the cited paper",
+      "verified_with_caveat": "Number found, but second-hand or with a labelling/interpretation issue (see flags)",
+      "not_found_in_cited_sources": "Value is not in the sources the slide cites",
+      "user_provided_no_source": "Given by the user in chat, no source stated",
+      "missing": "Needed by the model, not available yet (null)",
+      "user_accepted_as_correct": "User instructed that the slide value is to be treated as correct. Original verification status kept in 'previous_status'. Known caveats in 'flags' still apply."
+    },
+    "null_means": "null = value not available; code should fail loudly rather than substitute a default",
+    "updated": "2026-11-06: IN718 flags on sign convention and N_T units closed after checking the papers; heat-treatment flag rewritten; 2026-11-19: IN718 grain boundaries from SEM grain size (Eb 30.7, Gamma 1.47e19), dislocations incl. AM cell walls from run-time rho_d (Eb 27.1); AM boundary length switched from cell spacing to grain size; 2026-11-19: electrolysis_cell block added (own bubble measurements, area 1.85 cm2, blanketing onset 162 mA/cm2); 2026-11-20: pct_solubility_limit added for all three materials (alpha-phase terminal H/M from PCT diagrams) for the '% of PCT maximum' option; 2026-11-20: practical_max_uptake added (IN718 30, SS316 100, linepipe 3 wppm); app '% of maximum' now uses it; 2026-11-20: IN718 TDS trap 1 (shallow) removed from the model (use_in_model = false); 2026-11-21: linepipe microstructure_reference.default grain size 5.45 um (own measurement 4.8-6.1 um); 2026-11-21: linepipe condition renamed default -> as_received"
+  },
+  "conventions": {
+    "energy_unit": "kJ/mol",
+    "binding_energy_sign": "Eb stored POSITIVE, as printed in sources. Oriani: K_i = exp(Eb/(R*T)) = exp(-dH_i/(R*T)) with dH_i = -Eb (negative, as in the notation table). Sources using the opposite sign (Hara et al. 2026: E_trap < 0 means trapping) are converted to positive Eb.",
+    "N_T_unit": "traps per m^3 (TDS-fitted bulk density)",
+    "Gamma_unit": "trap sites per m^2 of interface (calculated, see Gamma_definition in each material)",
+    "coherency_dimension": "Coherency limits refer to the broad-surface dimension of a disc/platelet (diameter = 2r or 2a). Compare 2r, not r, with the limit."
+  },
+  "constants": {
+    "R_J_per_mol_K": 8.314,
+    "N_A_per_mol": 6.022e+23,
+    "M_H_kg_per_mol": 0.001008
+  },
+  "flags": {
+    "F11": "IN718 fitted traps (Santos Maldonado) come from annealed wrought and as-built LPBF material with no ageing, so they contain no gamma'/gamma'' contribution. The gamma'/gamma'' interface traps are therefore additive for annealed/as-built material. Hara et al. (2026) find that these interface traps are shallow (about 2-12 kJ/mol typical) and that hydrogen uptake barely changes between solution-treated and aged states (about 43.5 vs 41.7 wppm), so their contribution to total hydrogen is small. Their N_T from geometry is an upper estimate. For aged material, trap_2 refit values are not available.",
+    "F12": "Incoherent TiC is reported not to take up H during room-temperature cathodic charging (entry barrier 21-35 kJ/mol). User decision: treated as active at all temperatures, so uptake at low temperature may be overpredicted.",
+    "F13": "See conventions.coherency_dimension.",
+    "F14": "4.2 nm is for TiC platelets (Baker-Nutting orientation) in ferrite; for NbC/(Nb,Ti)C in X65 it is an assumption.",
+    "F17": "Lattice D0 and E_L for ferrite are stated valid from -40 to 80 C; outside that range they are extrapolated."
+  },
+  "materials": {
+    "IN718": {
+      "matrix": "gamma, FCC",
+      "model_choices_from_user": {
+        "characteristic_length_for_boundary_traps": {
+          "AM": "grain_size",
+          "wrought": "grain_size"
+        },
+        "precipitates_considered": [
+          "gamma_double_prime",
+          "gamma_prime"
+        ],
+        "note": "Grain boundaries use the SEM grain size L for both wrought and AM: N_T = 2*Gamma/(L*N_A). AM dislocation cells are not a boundary trap; cell walls are included in the dislocation density rho_d (run-time input), same treatment as SS316 AM. User decision 2026-11-19.",
+        "LPBF_orientation": "use AM_random_average (mean of parallel and perpendicular)"
+      },
+      "microstructure_reference": {
+        "in_user_slides": false,
+        "wrought": {
+          "grain_size_um": 6.2,
+          "cell_spacing_um": null,
+          "status": "verified"
+        },
+        "AM_parallel_BD": {
+          "grain_size_um": 13.9,
+          "grain_size_note": "average over AM-parallel and AM-perpendicular sections",
+          "status": "verified",
+          "flags": [
+            "F05"
+          ],
+          "cell_spacing_um": 0.55,
+          "cell_spacing_note": "published value printed in nm; micrometres adopted (see sanity check in Gamma_definition and chat)"
+        },
+        "AM_perpendicular_BD": {
+          "grain_size_um": 13.9,
+          "cell_spacing_um": null,
+          "note": "cell spacing not reported separately",
+          "status": "verified"
+        },
+        "AM_random_average": {
+          "grain_size_um": 13.9,
+          "cell_spacing_um": 0.55,
+          "note": "grain size averaged over parallel and perpendicular sections; cell spacing reported for parallel only, used for random average"
+        }
+      },
+      "tds_fitted_traps": {
+        "method": "Oriani-model fit of TDS (TDS Simulator), saturated samples, two trap types",
+        "binding_energy_definition": "Eb = Ea - E_L, with E_L ~ 39 kJ/mol (pure Ni)",
+        "status": "verified",
+        "flags": [
+          "F11"
+        ],
+        "conditions": {
+          "wrought": {
+            "trap_1": {
+              "Eb_kJ_mol": 7.8,
+              "N_T_per_m3": 2.5e+26,
+              "assignment_in_paper": "lattice interstices (first TDS peak)"
+            },
+            "trap_2": {
+              "Eb_kJ_mol": 30.7,
+              "N_T_per_m3": 1.5e+26,
+              "assignment_in_paper": "grain boundaries and carbide/nitride-matrix interfaces"
+            }
+          },
+          "AM_parallel_BD": {
+            "trap_1": {
+              "Eb_kJ_mol": 5.0,
+              "N_T_per_m3": 7e+26,
+              "assignment_in_paper": "lattice interstices (first TDS peak)"
+            },
+            "trap_2": {
+              "Eb_kJ_mol": 26.5,
+              "N_T_per_m3": 4e+26,
+              "assignment_in_paper": "dislocation cell walls, Laves phase and grain boundaries"
+            }
+          },
+          "AM_perpendicular_BD": {
+            "trap_1": {
+              "Eb_kJ_mol": 4.2,
+              "N_T_per_m3": 5.5e+26,
+              "assignment_in_paper": "lattice interstices (first TDS peak)"
+            },
+            "trap_2": {
+              "Eb_kJ_mol": 27.7,
+              "N_T_per_m3": 6e+26,
+              "assignment_in_paper": "dislocation cell walls, Laves phase and grain boundaries"
+            }
+          },
+          "AM_random_average": {
+            "trap_1": {
+              "Eb_kJ_mol": 4.6,
+              "N_T_per_m3": 6.25e+26,
+              "assignment_in_paper": "lattice interstices (first TDS peak)"
+            },
+            "trap_2": {
+              "Eb_kJ_mol": 27.1,
+              "N_T_per_m3": 5e+26,
+              "assignment_in_paper": "dislocation cell walls, Laves phase and grain boundaries"
+            },
+            "derivation": "arithmetic mean of AM_parallel_BD and AM_perpendicular_BD, to represent random orientation"
+          }
+        },
+        "slide_ranges": {
+          "trap_1_Eb_kJ_mol": [
+            4.2,
+            7.8
+          ],
+          "trap_2_AM_Eb_kJ_mol": [
+            26.5,
+            27.7
+          ]
+        },
+        "trap_1_description": {
+          "decision": "removed from the model (user decision 2026-11-20); values kept for reference",
+          "what_it_is": "first (low-temperature) TDS desorption peak in the Oriani fit; weak reversible trap, Eb 4.2-7.8 kJ/mol",
+          "authors_assignment": "lattice interstices",
+          "size_relative_to_lattice": {
+            "wrought": "0.3 % of N_L",
+            "AM_random_average": "0.7 % of N_L"
+          },
+          "model_use": "volumetric trap (traps/m^3) from the TDS fit, not an interface trap, so no Gamma",
+          "use_in_model": false,
+          "removal_reason": "authors assign it to lattice interstices, so it overlaps the lattice sites N_L already in the model"
+        },
+        "N_T_basis": "traps per m^3 (confirmed in source table header)"
+      },
+      "precipitate_traps": {
+        "gamma_double_prime": {
+          "morphology": "disc (V = pi r^2 h)",
+          "slide_values_coherency_not_stated": {
+            "Eb_kJ_mol": 7.3,
+            "Eb_range_kJ_mol": [
+              6.5,
+              8.8
+            ],
+            "Eb_deepest_kJ_mol": 12.0,
+            "coherency_state": "not stated on slide",
+            "status": "user_accepted_as_correct",
+            "source_note": "source of the interface energies confirmed by user"
+          },
+          "interface_coherent": {
+            "Eb_kJ_mol": 7.3,
+            "Eb_range_kJ_mol": [
+              6.5,
+              8.8
+            ],
+            "Eb_deepest_kJ_mol": 12.0,
+            "Gamma_sites_per_m2": 1.54e+19,
+            "status": "complete"
+          },
+          "interface_incoherent": {
+            "status": "not_used",
+            "note": "user decision: precipitates are coherent"
+          },
+          "coherency_limit_nm": {
+            "value": 25,
+            "criterion": "2a > 25 nm  (coherency lost above this)",
+            "dimension": "2a, presumably disc diameter - confirm",
+            "status": "not_used",
+            "flags": [
+              "F13"
+            ],
+            "note": "25 nm limit no longer used because gamma'' is treated as always coherent"
+          },
+          "inside_precipitate": "no trapping (all sites less stable than the matrix)"
+        },
+        "gamma_prime": {
+          "Ni3Al": {
+            "slide_values_coherency_not_stated": {
+              "Eb_kJ_mol": 11.8,
+              "Eb_range_kJ_mol": [
+                2.1,
+                36.1
+              ],
+              "Eb_deepest_kJ_mol": 45.0,
+              "coherency_state": "not stated on slide",
+              "status": "user_accepted_as_correct",
+              "source_note": "source of the interface energies confirmed by user"
+            }
+          },
+          "Ni3Ti": {
+            "slide_values_coherency_not_stated": {
+              "Eb_kJ_mol": 2.2,
+              "Eb_range_kJ_mol": [
+                0.4,
+                7.1
+              ],
+              "Eb_deepest_kJ_mol": 12.4,
+              "coherency_state": "not stated on slide",
+              "status": "user_accepted_as_correct",
+              "source_note": "source of the interface energies confirmed by user"
+            }
+          },
+          "composition_choice_needed": "resolved: composition-weighted mix of Ni3Al and Ni3Ti",
+          "interface_coherent": {
+            "Eb_kJ_mol": 6.97,
+            "Eb_range_kJ_mol": [
+              1.24,
+              21.49
+            ],
+            "Eb_deepest_kJ_mol": 28.58,
+            "Gamma_sites_per_m2": 1.47e+19,
+            "mix": {
+              "x_Ni3Al": 0.4964,
+              "x_Ni3Ti": 0.5036,
+              "basis": "atomic Al:Ti ratio of the nominal alloy (0.5 wt% Al, 0.9 wt% Ti), i.e. about 50/50",
+              "formula": "Eb_mix = x_Ni3Al*Eb_Ni3Al + x_Ni3Ti*Eb_Ni3Ti, applied to the value, range ends and deepest value"
+            },
+            "status": "complete"
+          },
+          "interface_incoherent": {
+            "status": "not_used",
+            "note": "user decision: gamma' is always coherent"
+          },
+          "coherency_limit_nm": {
+            "value": null,
+            "status": "not_needed",
+            "note": "gamma' always coherent (user decision)"
+          },
+          "inside_precipitate": "Ni3Ti: no trapping"
+        },
+        "boundary_and_dislocation_traps": {
+          "note": "Grain boundaries and dislocations are microstructure traps (user decision 2026-11-19). tds_fitted_traps.trap_2 N_T is no longer used; only its Eb values are reused below.",
+          "Gamma_gb_or_cell_wall_sites_per_m2": 1.47e+19,
+          "status_Gamma": "complete",
+          "dislocation": {
+            "separate_trap": true,
+            "note": "Dislocations are a separate trap from rho_d. In AM, cell walls are counted here (not as a boundary trap), so they are counted once.",
+            "b_m": 2.545e-10,
+            "sites_per_m_of_dislocation_line": 3930000000.0,
+            "basis": "one trap site per Burgers vector length (N_T = rho_d/(b*N_A))",
+            "Eb_kJ_mol": 27.1,
+            "Eb_source": "AM TDS trap 2 (dislocation cell walls), Santos Maldonado; used for all dislocations incl. cell walls",
+            "rho_d_m-2": {
+              "value": null,
+              "status": "user_input_at_runtime"
+            },
+            "N_T_formula": "N_T = rho_d/(b*N_A)",
+            "applies_to": "wrought and AM (AM: rho_d includes cell walls)",
+            "status": "user_decision"
+          },
+          "grain_boundary": {
+            "Eb_kJ_mol": 30.7,
+            "Eb_source": "wrought TDS trap 2 (Santos Maldonado Table 1), assigned to grain boundaries",
+            "Gamma_sites_per_m2": 1.47e+19,
+            "N_T_formula": "N_T = 2*Gamma/(L*N_A), L = mean grain size from SEM (wrought and AM)",
+            "applies_to": "wrought and AM",
+            "status": "user_decision"
+          }
+        },
+        "user_decision": "All precipitates (gamma'', gamma') treated as coherent; no incoherent traps and no coherency-limit switch in the model."
+      },
+      "lattice": {
+        "E_L_kJ_mol": {
+          "value": 45.72,
+          "note": "E_L = activation energy of lattice diffusion (D_L = D0*exp(-E_L/RT)). Eb = trap binding energy (K_i). Separate parameters in the model; Table 1 Eb values are used as published.",
+          "status": "user_provided_no_source",
+          "in_user_slides": false
+        },
+        "D0_lattice_m2_per_s": {
+          "value": 3.84e-06,
+          "status": "user_provided_no_source"
+        },
+        "N_L_mol_per_m3": {
+          "value": 142500.0,
+          "sites_per_m3": 8.58e+28,
+          "method": "N_L = 4 octahedral sites per fcc cell / a^3  (1 octahedral site per atom); a = 0.35987 nm for the gamma matrix",
+          "per_case": {
+            "wrought": {
+              "relative_density": 1.0,
+              "N_L_sites_per_m3": 8.583e+28,
+              "N_L_mol_per_m3": 142500.0
+            },
+            "AM_parallel_BD": {
+              "relative_density": 0.998,
+              "N_L_sites_per_m3": 8.566e+28,
+              "N_L_mol_per_m3": 142200.0
+            },
+            "AM_perpendicular_BD": {
+              "relative_density": 0.997,
+              "N_L_sites_per_m3": 8.557e+28,
+              "N_L_mol_per_m3": 142100.0
+            },
+            "AM_random_average": {
+              "relative_density": 0.9975,
+              "N_L_sites_per_m3": 8.561e+28,
+              "N_L_mol_per_m3": 142200.0
+            }
+          },
+          "cross_check_rho_over_M": {
+            "formula": "N_L = rho / M_avg",
+            "M_avg_g_per_mol": 57.86,
+            "rho_wrought_kg_per_m3": 8190,
+            "N_L_mol_per_m3_wrought": 141600.0,
+            "N_L_sites_per_m3_wrought": 8.52e+28,
+            "difference_vs_lattice_method_pct": 0.7
+          },
+          "composition_wt_pct_used": {
+            "Ni": 52.5,
+            "Cr": 19.0,
+            "Fe": 18.5,
+            "Nb": 5.1,
+            "Mo": 3.0,
+            "Ti": 0.9,
+            "Al": 0.5,
+            "Cu": 0.15,
+            "C": 0.08
+          },
+          "note": "Per bulk volume (pores included) so it matches C_target = ppm*rho/M_H in the equations doc. Matrix-only value; if no H sits inside gamma''/gamma' you may scale by (1 - f_v,ppt). Run-time density can overwrite.",
+          "status": "calculated_with_citations"
+        },
+        "status": "D0, E_L, N_L, C_L/N_L provided",
+        "E_L_santos_maldonado_reference_kJ_mol": {
+          "value": 39,
+          "note": "pure-Ni lattice diffusion activation energy used to convert Ea to Eb in the TDS fit. Not IN718-specific.",
+          "status": "verified"
+        },
+        "C_L_over_N_L": {
+          "value": 0.001,
+          "unit": "dimensionless",
+          "note": "User-supplied 1e-3 kept as a reference/typical occupancy only (check: with N_L = 1.425e5 mol/m3, theta_L = 1e-3 corresponds to i about 43 mA/cm2 via C_L = k*i^m).",
+          "status": "user_provided_no_source",
+          "role": "theta_L = C_L/N_L is an OUTPUT of the model (equations doc Eq. 5, solved via Eq. 7), not an input"
+        }
+      },
+      "validation_data": {
+        "in_user_slides": false,
+        "status": "verified",
+        "charging": {
+          "electrolyte": "3 wt% NaCl, deaerated with N2",
+          "temperature_C": 90,
+          "current_density_mA_per_cm2": 5,
+          "current_density_A_per_m2": 50,
+          "times_days": [
+            1,
+            2,
+            4,
+            7,
+            14
+          ],
+          "plateau_reached_after_days": 7
+        },
+        "specimen": {
+          "TDS_specimen_mm": [
+            10,
+            10,
+            0.7
+          ],
+          "ground_to_final_thickness_mm": 0.5
+        },
+        "plateau_H_content_wppm": {
+          "wrought": 150,
+          "AM_parallel_BD": 200,
+          "AM_perpendicular_BD": 200
+        },
+        "H_content_wppm_vs_days": {
+          "days": [
+            1,
+            4,
+            7,
+            14
+          ],
+          "wrought": {
+            "mean": [
+              53,
+              133,
+              144,
+              132
+            ],
+            "sd": [
+              25,
+              19,
+              19,
+              4
+            ]
+          },
+          "AM_parallel_BD": {
+            "mean": [
+              105,
+              190,
+              191,
+              204
+            ],
+            "sd": [
+              18,
+              18,
+              16,
+              16
+            ]
+          },
+          "AM_perpendicular_BD": {
+            "mean": [
+              70.5,
+              219,
+              194,
+              200
+            ],
+            "sd": [
+              31,
+              30,
+              13,
+              34
+            ]
+          }
+        }
+      },
+      "still_needed": [],
+      "charging_law": {
+        "relation": "C_L = k * i^m",
+        "k": {
+          "value": 2.88,
+          "unit": "mol/m^3 per (mA/cm^2)^m",
+          "unit_status": "given by user: i_c in mA/cm^2, C in mol/m^3"
+        },
+        "m": {
+          "value": 1.032,
+          "unit": "dimensionless"
+        },
+        "note": "Earlier note in still_needed said m = 0.43 for IN718; table gives 1.032 - table value used. Units confirmed by user: i_c in mA/cm^2, C in mol/m^3.",
+        "status": "user_provided_no_source",
+        "i_unit": "mA/cm^2",
+        "C_L_unit": "mol/m^3",
+        "unit_conflict_note": "Equations doc notation table lists i in A/m^2; k, m here are for i in mA/cm^2 (1 mA/cm^2 = 10 A/m^2). Convert in code."
+      },
+      "Gamma_definition": {
+        "unit": "trap sites per m^2 of interface; N_T = (interface area per unit volume) * Gamma / N_A",
+        "assumptions": {
+          "H_per_site": 1,
+          "site_type": "octahedral interstitial",
+          "n_layers": 1,
+          "relation": "Gamma = n_layers * planar density of octahedral sites (1 octahedral site per atom)"
+        },
+        "lattice_parameter_nm": 0.35987,
+        "planar_site_density_per_m2": {
+          "{100}": 1.544e+19,
+          "{110}": 1.092e+19,
+          "{111}": 1.783e+19
+        },
+        "gamma_double_prime": "flat coherent {100} faces of the disc -> {100} density",
+        "gamma_prime": "near-spherical coherent particles, all orientations -> mean of {100},{110},{111}",
+        "grain_boundary_and_cell_wall": "random orientation -> mean of {100},{110},{111}",
+        "assumptions_accepted": "user accepted: 1 H per octahedral site, one layer"
+      },
+      "pct_solubility_limit": {
+        "x_max_H_per_metal_atom": 0.01,
+        "sites_per_metal_atom": 1,
+        "phase_formed_above": "beta-NiH hydride (fcc, x close to 1)",
+        "system_used": "Ni-H (IN718 has no published PCT diagram; pure Ni used as the parent system)",
+        "temperature_basis": "room temperature; hydride formation pressure about 0.5-0.6 GPa at 298 K",
+        "source": "Ni-H PCT: abrupt solubility increase from x = 0.01 to x ~ 1 at hydride formation (review of Ni-H p-T phase diagram, cited in 'Formation of nickel hydrides in reactive plasmas'); alpha phase holds < 2 % H (arXiv 2607.09977)",
+        "status": "literature_pure_metal_proxy",
+        "caveats": "Cr and Fe in IN718 make hydride formation harder, so the real limit is likely higher; alpha max rises with temperature, no quantitative T dependence used.",
+        "definition": "Maximum H in the parent solid solution before a hydride / new hydrogen phase forms, read from the pressure-composition-temperature (PCT) diagram as the alpha-phase terminal composition. Used as 100 % for the '% of PCT maximum' target option. Lattice value: C_L,max = x_max * metal atoms per m^3; the model adds trapped H at that lattice concentration (Oriani) to give the total maximum."
+      },
+      "practical_max_uptake": {
+        "wppm": 30,
+        "range_wppm": [
+          10,
+          30
+        ],
+        "source": "User's literature review: electrochemical and high-pressure gaseous charging of IN718 typically gives 10-30 wppm",
+        "status": "user_decision",
+        "definition": "Practical 100 % for the '% of maximum' target option: upper end of the total H (TDS) reported for charging of this alloy in the literature. Not a thermodynamic limit (see pct_solubility_limit for that)."
+      }
+    },
+    "SS316": {
+      "matrix": "austenite, FCC",
+      "model_choices_from_user": {
+        "characteristic_length_for_boundary_traps": "grain_size",
+        "precipitates_considered": [],
+        "precipitates_note": "No precipitates (carbides, sigma phase, strain-induced martensite) count for 316; only grain boundaries, dislocations and the optional shallow trap.",
+        "AM_orientation": "random (no separate parallel/perpendicular values)",
+        "AM_cell_walls": "treated as dislocations (rho_d), not as a boundary trap",
+        "shallow_trap": "dropped",
+        "annealing_twins": "no separate twin trap; coherent Sigma3 twin boundaries excluded from the grain-boundary area",
+        "validation_data": "not needed"
+      },
+      "note": "Values below are calculated from nominal composition; everything else is missing.",
+      "traps": {
+        "grain_boundary": {
+          "Eb_kJ_mol": 47.5,
+          "Gamma_sites_per_m2": 1.47e+19,
+          "status": "complete",
+          "applies_to": "wrought and AM (condition not specified, assumed both)",
+          "Eb_note": "confirmed by user",
+          "twin_treatment": {
+            "rule": "S_v = (2/L) * (1 - f_twin_counted)",
+            "f_twin_counted": 0,
+            "meaning": "f_twin_counted = fraction of the measured boundary length that is coherent Sigma3 twin boundary AND is included in L; 0 when L already ignores twins (default)",
+            "applies_to": "wrought (AM has few twins)",
+            "status": "complete"
+          }
+        },
+        "dislocation": {
+          "Eb_kJ_mol": 12.25,
+          "N_T_formula": "rho_d / (b * N_A)  [Eq. 3]",
+          "status": "complete",
+          "b_m": 2.54e-10,
+          "b_formula": "b = a/sqrt(2), a/2<110> in fcc",
+          "sites_per_m_of_dislocation_line": 3930000000.0,
+          "rho_d_m-2": {
+            "value": null,
+            "status": "user_input_at_runtime"
+          },
+          "Eb_range_eV": [
+            0.094,
+            0.16
+          ],
+          "Eb_range_kJ_mol": [
+            9.07,
+            15.44
+          ],
+          "Eb_selected": "midpoint of the range (0.127 eV), confirmed by user",
+          "applies_to": "wrought and AM (independent of condition)",
+          "AM_note": "AM cell walls are included here through rho_d; no separate cell-wall trap"
+        },
+        "vacancy": {
+          "Eb_eV": 0.39,
+          "Eb_kJ_mol": 37.63,
+          "applies_to": "wrought and AM (independent of condition)",
+          "N_T_formula": "N_T = n_H * N_L * exp(-Q_v/(R*T))  (N_L equals the atom density; formation entropy neglected)",
+          "Q_v_kJ_mol": 180.91,
+          "n_H_per_vacancy": 1,
+          "note": "at ambient temperature the equilibrium concentration is far below one vacancy per m^3, so this trap contributes nothing unless an excess vacancy concentration is supplied",
+          "status": "complete_equilibrium_only",
+          "type": "equilibrium thermal vacancies",
+          "Q_v_eV": 1.875,
+          "Q_v_range_eV": [
+            1.8,
+            1.95
+          ],
+          "Q_v_range_kJ_mol": [
+            173.67,
+            188.15
+          ],
+          "Q_v_selected": "midpoint of the range for austenitic Fe-Cr-Ni (first-principles formation energy)",
+          "n_H_note": "assumed 1 (the 0.39 eV binding energy is taken as for one H); a vacancy can hold several H"
+        }
+      },
+      "lattice": {
+        "N_L_mol_per_m3": {
+          "value": 143000.0,
+          "sites_per_m3": 8.6e+28,
+          "formula": "N_L = rho / M_avg (1 octahedral site per atom)",
+          "rho_kg_per_m3": 8000,
+          "M_avg_g_per_mol": 56.04,
+          "composition_wt_pct_nominal": {
+            "Fe": 66.5,
+            "Cr": 18,
+            "Ni": 13,
+            "Mo": 2.5
+          },
+          "status": "calculated_nominal",
+          "per_condition": {
+            "wrought": "1.43e5 mol/m^3 (fully dense)",
+            "AM": "1.43e5 * relative_density (relative density is a run-time input)"
+          }
+        },
+        "status": "N_L calculated; D0 and E_L provided for wrought and AM",
+        "lattice_parameter_nm_implied": 0.3597,
+        "D_L_formula": "D_L(T) = D0 * exp(-E_L / (R*T)), T in K, R = 8.314462 J/(mol K)",
+        "D_L_by_condition": {
+          "wrought": {
+            "D0_m2_per_s": 1.19e-07,
+            "E_L_kJ_mol": 48.63,
+            "status": "user_provided",
+            "valid_T_range_C": null
+          },
+          "AM": {
+            "D0_m2_per_s": 1.01e-06,
+            "E_L_kJ_mol": 56.156,
+            "status": "user_provided",
+            "unit_status": "unit not shown in the screenshot, taken as m^2/s",
+            "valid_T_range_C": null
+          }
+        }
+      },
+      "still_needed": [],
+      "Gamma_definition": {
+        "unit": "trap sites per m^2 of interface; N_T = S_v*Gamma/N_A",
+        "assumptions": {
+          "H_per_site": 1,
+          "site_type": "octahedral interstitial",
+          "n_layers": 1,
+          "relation": "Gamma = n_layers * planar atomic density (1 octahedral site per atom)"
+        },
+        "lattice_parameter_nm": 0.3597,
+        "planar_site_density_per_m2": {
+          "{100}": 1.55e+19,
+          "{110}": 1.09e+19,
+          "{111}": 1.79e+19
+        },
+        "grain_boundary": "random orientation -> mean of {100},{110},{111}"
+      },
+      "charging_law": {
+        "relation": "C_L = k * i^m",
+        "k": 20.27,
+        "m": 0.1201,
+        "C_L_unit": "wppm",
+        "i_unit": "mA/cm^2",
+        "k_unit": "wppm per (mA/cm^2)^m",
+        "to_mol_per_m3": "C_L[mol/m^3] = C_L[wppm] * 1e-6 * rho[kg/m^3] / M_H, M_H = 1.008e-3 kg/mol (rho = 8000 gives 1 wppm = 7.94 mol/m^3; AM: rho = 8000 * relative density)",
+        "applies_to": "wrought and AM (condition not specified, assumed both)",
+        "status": "user_provided"
+      },
+      "name": "316L stainless steel",
+      "grade": "316L",
+      "conditions": [
+        "wrought",
+        "AM"
+      ],
+      "microstructure_reference": {
+        "wrought": {
+          "characteristic_length": "grain size (mean intercept length), from image code",
+          "rho_d_m-2": "user input at run time"
+        },
+        "AM": {
+          "grain_boundary_length": "grain size (high-angle boundaries), from image code",
+          "dislocations": "rho_d = total average dislocation density including cell walls, user input at run time",
+          "cell_spacing": "reference only, not used in the trap calculation",
+          "note": "cell walls are tangled dislocations with very low misorientation, so they are treated as dislocations and no separate cell-wall trap is added"
+        }
+      },
+      "pct_solubility_limit": {
+        "x_max_H_per_metal_atom": 0.19,
+        "sites_per_metal_atom": 1,
+        "x_max_basis": "16 at.% H in solid solution -> H/M = 0.16/0.84 = 0.19",
+        "phase_formed_above": "hydrogen-rich fcc epsilon* / gamma* phase (then hcp epsilon on further loading or outgassing)",
+        "system_used": "stable austenitic stainless steel 310S (closest published value; no 316L-specific PCT limit found)",
+        "temperature_basis": "35 C",
+        "source": "Review 'Hydrogen Embrittlement of Austenitic Stainless Steels': H remained in solid solution in stable 310S austenite up to about 16 at.% at 35 C, then a hydrogen-rich fcc phase formed",
+        "status": "literature_proxy_alloy",
+        "caveats": "316L austenite is less stable than 310S, so phase changes may start at lower H; treat as an upper bound.",
+        "definition": "Maximum H in the parent solid solution before a hydride / new hydrogen phase forms, read from the pressure-composition-temperature (PCT) diagram as the alpha-phase terminal composition. Used as 100 % for the '% of PCT maximum' target option. Lattice value: C_L,max = x_max * metal atoms per m^3; the model adds trapped H at that lattice concentration (Oriani) to give the total maximum."
+      },
+      "practical_max_uptake": {
+        "wppm": 100,
+        "range_wppm": [
+          50,
+          140
+        ],
+        "source": "Homogeneous (saturated) charging of 316L: ~90 wppm TDS after 98 MPa H2, 250 C, 72 h on 0.77 mm (Table 1 in PMC10310816); 95-105 wppm reported for CM 316L (arXiv 2404.01573); reported solubility range 50-140 wppm (arXiv 2604.08751)",
+        "status": "literature",
+        "note": "Room-temperature cathodic charging only charges a thin surface layer of 316L because diffusion is slow.",
+        "definition": "Practical 100 % for the '% of maximum' target option: upper end of the total H (TDS) reported for charging of this alloy in the literature. Not a thermodynamic limit (see pct_solubility_limit for that)."
+      }
+    },
+    "linepipe_steel": {
+      "matrix": "ferrite, BCC",
+      "grade_note": "Grade: X65.",
+      "flags": [
+        "F15"
+      ],
+      "model_choices_from_user": {
+        "characteristic_length_for_boundary_traps": "grain_size",
+        "precipitates_considered": [
+          "carbides (NbC/TiC type)"
+        ]
+      },
+      "carbide_traps_for_pipeline": {
+        "coherent": {
+          "Eb_kJ_mol": 13.4,
+          "Gamma_sites_per_m2": 1.3e+18,
+          "status": "complete",
+          "Gamma_basis": "measured on the broad semicoherent interface: 1.3 H/nm^2 at misfit-dislocation cores; used directly (the work gives no depth in atomic layers, so no layer assumption is applied)"
+        },
+        "incoherent": {
+          "type": "volume_trap",
+          "applies_to": "carbides with 2r > 4.2 nm",
+          "active": "at all temperatures (user decision, no temperature switch)",
+          "Eb_kJ_mol": 53,
+          "N_T_sites_per_m3_per_vol_pct": 7.1e+25,
+          "N_T_formula": "N_T [sites/m^3] = 7.1e25 * f_v,incoherent[vol %]  ->  N_T [mol/m^3] = 1.179e4 * f_v,incoherent[volume fraction]",
+          "f_v_incoherent": "from image code (run time)",
+          "cross_check": {
+            "implied_C_vacancy_fraction_if_TiC": 0.144,
+            "basis": "7.1e25 / (4/a^3 * 1 vol %), a_TiC = 0.4328 nm"
+          },
+          "reference_specimen_note": "the measurements behind these numbers were on a specimen with 15 ppm C in carbides; not an X65 value",
+          "Gamma_sites_per_m2": null,
+          "barrier_21_35_kJ_mol": "ignored (trap treated as Oriani equilibrium trap)",
+          "status": "complete",
+          "flags": [
+            "F12"
+          ],
+          "interface_trap": false,
+          "interface_trap_reason": "the measured Eb (53 kJ/mol) and 7.1e25 sites per vol% describe all H taken up by incoherent carbides, so a separate interface trap would double count; no separate Eb for the incoherent interface is available"
+        },
+        "coherency_limit_nm": {
+          "value": 4.2,
+          "applies_to": "all carbides (NbC, TiC, (Nb,Ti)C)",
+          "criterion": "2r (broad-surface diameter) <= 4.2 nm -> coherent; > 4.2 nm -> incoherent",
+          "status": "user_decision",
+          "flags": [
+            "F13",
+            "F14"
+          ]
+        }
+      },
+      "lattice": {
+        "E_L_kJ_mol": {
+          "value": 5.69,
+          "status": "literature_lattice_value",
+          "valid_T_range_C": [
+            -40,
+            80
+          ]
+        },
+        "D0_lattice_m2_per_s": {
+          "value": 7.23e-08,
+          "as_given": "7.23e-4 cm^2/s",
+          "status": "literature_lattice_value",
+          "valid_T_range_C": [
+            -40,
+            80
+          ]
+        },
+        "N_L_mol_per_m3": {
+          "value": 846000.0,
+          "sites_per_m3": 5.09e+29,
+          "formula": "N_L = 6 * rho / M_Fe (6 tetrahedral sites per Fe atom)",
+          "rho_kg_per_m3": 7870,
+          "M_Fe_kg_per_mol": 0.055845,
+          "status": "calculated_user_assumption"
+        },
+        "status": "N_L, D0, E_L provided (lattice values); effective permeation fits kept as validation targets",
+        "D_L_formula": "D_L(T) = D0 * exp(-E_L / (R*T)), T in K, R = 8.314462 J/(mol K)",
+        "permeation_validation_targets": {
+          "note": "Fits of EFFECTIVE (trap-affected) diffusivity from permeation. Not used as lattice input; kept as validation targets for the model's predicted D_eff(T).",
+          "modern_steel_t_lag": {
+            "D0_m2_per_s": 9.42e-05,
+            "E_kJ_mol": 32.22
+          },
+          "vintage_steel_t_b": {
+            "D0_m2_per_s": 2.67e-06,
+            "E_kJ_mol": 29.0
+          },
+          "vintage_steel_t_lag": {
+            "D0_m2_per_s": 6.82e-06,
+            "E_kJ_mol": 28.91
+          }
+        }
+      },
+      "still_needed": [],
+      "charging_law": {
+        "relation": "C_L = k * i^m",
+        "k": {
+          "value": 1.011,
+          "unit": "(1e-6 mol/cm^3) per (mA/cm^2)^m",
+          "unit_status": "given by user: C_L in 1e-6 mol/cm^3 (numerically equal to mol/m^3), i in mA/cm^2"
+        },
+        "m": {
+          "value": 0.472,
+          "unit": "dimensionless"
+        },
+        "note": "k = 1.011, m = 0.472 from the user's table (linepipe steel X65); replaces the earlier m = 0.5 note. Linepipe only. D0 and E_L are blank in the table, so lattice D0/E_L stay null.",
+        "status": "user_provided",
+        "i_unit": "mA/cm^2",
+        "C_L_unit": "1e-6 mol/cm^3 (= 1 mol/m^3, same numbers)"
+      },
+      "Gamma_definition": {
+        "unit": "trap sites per m^2 of interface; N_T = (interface area per unit volume) * Gamma / N_A",
+        "assumptions": {
+          "H_per_site": 1,
+          "site_type": "tetrahedral interstitial, 6 per Fe atom (same as N_L)",
+          "n_layers": 1,
+          "relation": "Gamma = n_layers * 6 * planar atomic density"
+        },
+        "lattice_parameter_nm": 0.2866,
+        "planar_atomic_density_per_m2": {
+          "{100}": 1.22e+19,
+          "{110}": 1.72e+19,
+          "{111}": 7.03e+18
+        },
+        "planar_site_density_per_m2": {
+          "{100}": 7.3e+19,
+          "{110}": 1.03e+20,
+          "{111}": 4.22e+19
+        },
+        "grain_boundary": "random orientation -> mean of {100},{110},{111}",
+        "coherent_carbide": "measured 1.3 H/nm^2 (1.3e18 sites/m^2), not geometric",
+        "incoherent_carbide": "volume trap, no Gamma",
+        "caveat": "geometric upper bound: every site in one layer filled, no blocking between neighbouring tetrahedral sites",
+        "grain_boundary_and_cement_note": "grain boundary and ferrite/cementite Gamma remain geometric upper bounds"
+      },
+      "dislocation": {
+        "rho_d_m-2": {
+          "value": null,
+          "status": "user_input_at_runtime"
+        },
+        "b_m": 2.48e-10,
+        "b_formula": "b = (sqrt(3)/2) * a, a/2<111> in bcc, a = 0.2866 nm",
+        "sites_per_m_of_dislocation_line": 4030000000.0,
+        "basis": "one trap site per Burgers vector length (N_T = rho_d/(b*N_A))",
+        "Eb_kJ_mol": 19.2
+      },
+      "N_T_cross_check": {
+        "N_L": {
+          "ours_sites_per_m3": 5.09e+29,
+          "reported_sites_per_m3": 5.09e+29,
+          "result": "match (6 tetrahedral sites per Fe atom)"
+        },
+        "grain_boundary": {
+          "reported_N_T_range_sites_per_m3": [
+            1e+25,
+            1e+27
+          ],
+          "our_formula": "N_T = (2/L) * Gamma, Gamma = 7.28e19",
+          "L_range_um_that_falls_in_reported_range": [
+            0.15,
+            14.6
+          ],
+          "examples_sites_per_m3": {
+            "L=1um": 1.46e+26,
+            "L=5um": 2.9e+25,
+            "L=10um": 1.46e+25
+          },
+          "with_Gamma_1.3e18_instead": "would need L <= 0.26 um to reach 1e25",
+          "result": "consistent for grain sizes up to about 15 um"
+        },
+        "dislocation": {
+          "reported_N_T_range_sites_per_m3": [
+            1e+20,
+            1e+27
+          ],
+          "our_formula": "N_T = rho_d / b, b = 0.2482 nm (4.03e9 sites per m of line)",
+          "rho_d_range_m-2_that_falls_in_reported_range": [
+            25000000000.0,
+            2.5e+17
+          ],
+          "examples_sites_per_m3": {
+            "rho_d=1e12": 4e+21,
+            "rho_d=1e14": 4e+23,
+            "rho_d=1e16": 4e+25
+          },
+          "result": "consistent for any physical rho_d (weak check, range spans 7 orders)"
+        }
+      },
+      "interface_and_dislocation_traps": {
+        "dislocation_elastic_strain_field": {
+          "status": "complete",
+          "Eb_kJ_mol": 19.2
+        },
+        "grain_boundary_ferrite_ferrite": {
+          "status": "complete",
+          "Gamma_sites_per_m2": 7.28e+19,
+          "Eb_kJ_mol": 9.6
+        },
+        "phase_interface_ferrite_cementite_or_pearlite": {
+          "status": "complete",
+          "Gamma_sites_per_m2": 5.96e+19,
+          "Gamma_basis": "semi-coherent interface with a fixed orientation relationship (Bagaryatskii: (001) cementite parallel to (2-11) ferrite), so ferrite-side plane is {112}: 6 sites/atom * 2/(sqrt(6) a^2). Not random.",
+          "Gamma_range_over_low_index_planes_sites_per_m2": [
+            4.22e+19,
+            1.03e+20
+          ],
+          "coherency": "semi-coherent (orientation relationship with misfit dislocations/ledges), not fully coherent",
+          "Eb_kJ_mol": 10.85,
+          "Gamma_accepted": "user accepted the geometric value"
+        }
+      },
+      "pct_solubility_limit": {
+        "x_max_H_per_metal_atom": 0.001,
+        "sites_per_metal_atom": 6,
+        "phase_formed_above": "dhcp epsilon'-FeH hydride (forms at about 3.5 GPa H2 at room temperature)",
+        "system_used": "Fe-H (pure iron as the parent system for ferritic X65)",
+        "temperature_basis": "room temperature",
+        "source": "In situ X-ray study of iron hydride (Proc. Japan Acad. 68B, 1992): H/Fe about 1e-6 at room temperature and 1 atm, rising to about 1e-3 just below hydride formation; hydride at 3.5 GPa (Badding et al., Science 1991)",
+        "status": "literature_pure_metal_proxy",
+        "caveats": "Lattice limit only; trapped H at defects adds to it in the model.",
+        "definition": "Maximum H in the parent solid solution before a hydride / new hydrogen phase forms, read from the pressure-composition-temperature (PCT) diagram as the alpha-phase terminal composition. Used as 100 % for the '% of PCT maximum' target option. Lattice value: C_L,max = x_max * metal atoms per m^3; the model adds trapped H at that lattice concentration (Oriani) to give the total maximum."
+      },
+      "practical_max_uptake": {
+        "wppm": 3,
+        "range_wppm": [
+          0.6,
+          3
+        ],
+        "source": "Cathodically charged X65: about 0.6-2 ppm total (Measurement of lattice and apparent diffusion coefficient of hydrogen in X65 and F22 pipeline steels); 2.6-3.1 wppm total at cracking in X65 (Experimental and numerical study on hydrogen-induced failure of X65 pipeline steel)",
+        "status": "literature",
+        "definition": "Practical 100 % for the '% of maximum' target option: upper end of the total H (TDS) reported for charging of this alloy in the literature. Not a thermodynamic limit (see pct_solubility_limit for that)."
+      },
+      "microstructure_reference": {
+        "as_received": {
+          "grain_size_um": 5.45,
+          "range_um": [
+            4.8,
+            6.1
+          ],
+          "ASTM_G": [
+            11.4,
+            12.1
+          ],
+          "cell_spacing_um": null,
+          "status": "own_measurement",
+          "source": "Our SEM linear-intercept measurement of the X65 line pipe sample (SLP deck, grain/cell/precipitate size table): 4.8-6.1 um, ASTM G 11.4-12.1; default = midpoint"
+        }
+      }
+    }
+  },
+  "model_conditions": {
+    "temperature_K": "run-time input (not fixed)",
+    "note": "T enters through D_L(T) = D0*exp(-E_L/(R*T)) and the trap equilibrium constants K_i = exp(Eb_i/(R*T)); all values stored here are temperature-independent (D0, E_L, Eb, Gamma, N_T). Small thermal-expansion change of N_L (< 0.5 % per 100 K) is neglected.",
+    "R_J_per_mol_K": 8.314462,
+    "validation_test_condition": "IN718 validation data were measured at 90 C (see IN718 validation_data.charging.temperature_C)"
+  },
+  "electrolysis_cell": {
+    "source": "own bubble video analysis, results_current_density_v5 (v5-wire-whiteness-20261019), 240 fps, 2 g and 4 g thiourea, 0.05-1 A",
+    "status": "measured",
+    "electrode": {
+      "shape": "dog-bone, fully immersed",
+      "dimensions_mm": "overall 16.33, grips 7 x 3, gauge 2 x 5, shoulder 1.92 taper + R2 fillet, thickness 0.8",
+      "area_cm2": 1.85,
+      "area_note": "both faces (1.437 cm2) + edges (0.413 cm2); faces only would be 1.44 cm2"
+    },
+    "resolved_fraction_definition": "H2 flux measured from resolved bubbles / Faraday H2 rate I/(2F). The rest is fine unresolved bubbles, dissolved H2 and gas out of view; absorbed H is far below 1 % of the current.",
+    "blanketing_onset_mA_per_cm2": {
+      "value": 162,
+      "criterion": "first current with white-cloud coverage >= 95 % in both solutions (0.3 A / 1.85 cm2)",
+      "note": "optical proxy only (no lighting anchor, no cell potential logged); not a measured critical current density"
+    },
+    "measured_range_mA_per_cm2": [
+      27,
+      540
+    ],
+    "per_solution": {
+      "2g_thiourea": {
+        "current_A": [
+          0.05,
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1.0
+        ],
+        "resolved_fraction": [
+          0.6259,
+          0.3234,
+          0.2102,
+          0.1728,
+          0.1594,
+          0.1463,
+          0.1408,
+          0.1471,
+          0.1372,
+          0.1238,
+          0.1395
+        ],
+        "white_cloud_coverage_pct": [
+          55.1,
+          67.7,
+          86.1,
+          95.6,
+          99.3,
+          99.9,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ]
+      },
+      "4g_thiourea": {
+        "current_A": [
+          0.05,
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1.0
+        ],
+        "resolved_fraction": [
+          0.7189,
+          0.3496,
+          0.1644,
+          0.1271,
+          0.1251,
+          0.1017,
+          0.0966,
+          0.0974,
+          0.111,
+          0.1083,
+          0.1096
+        ],
+        "white_cloud_coverage_pct": [
+          48.5,
+          63.1,
+          87.0,
+          97.1,
+          99.8,
+          99.9,
+          99.9,
+          99.9,
+          99.9,
+          99.9,
+          99.9
+        ]
+      }
+    },
+    "qc_warnings": "over half the tracks are short; dense foreground; no lighting anchor; cloud calibration not passed"
+  }
+}
