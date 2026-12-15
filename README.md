@@ -102,6 +102,25 @@ Because Thermal Desorption Spectroscopy (TDS) was unavailable for direct bulk hy
 
 ---
 
+## Code Files
+
+### Image analysis scripts
+
+| File | Description |
+|---|---|
+| `grain_size.py` | Estimates grain size from etched micrographs using ASTM E112 linear intercept and watershed (planimetric) analysis. Includes boundary detection, spur pruning and twin-trace removal. |
+| `intercept.py` | Simple ASTM E112 linear intercept tool. Draws numbered test lines for manual counting and computes mean intercept length and ASTM G. Also has an automatic counting mode. |
+| `cell_size.py` | Measures cell / primary dendrite arm spacing in AM microstructures using directed intercepts perpendicular to cell walls, with an FFT-based cross-check. |
+| `precipitate_size.py` | Measures precipitates in dark-field TEM images: major and minor axes, aspect ratio and areal number density. |
+| `final_grain.py` | Batch grain size analysis of heat-treated stainless steel optical micrographs, summarised by heat-treatment temperature. |
+| `grain_size_results.json` | Saved results from the grain size analysis. |
+
+### Application
+
+| Folder | Description |
+|---|---|
+| `h_charging_app/` | Streamlit app for predicting hydrogen charging parameters. See its [README](h_charging_app/README.md). |
+
 ## Authors & Acknowledgments
 
 * **Riya Joglekar** - Department of Metallurgical Engineering and Materials Science, IIT Bombay
